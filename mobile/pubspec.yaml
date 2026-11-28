@@ -32,6 +32,8 @@ flutter:
   assets:
     - assets/fonts/
     - assets/images/
+    - assets/logo_aplikasi_s.png
+    - assets/logo_aplikasi_s.jpg
   fonts:
     - family: PlusJakartaSans
       fonts:

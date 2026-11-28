@@ -7,10 +7,25 @@ class KonfigurasiApi {
   static const String _alamatDariDefine =
       String.fromEnvironment('API_BASE_URL');
 
+  // Default saat Ngrok aktif. Ganti URL ini saat Ngrok-nya restart
+  // (Ngrok free biasanya dapat domain acak baru setiap kali dijalankan).
+  static const String _alamatNgrokDefault =
+      'https://magnetism-hungrily-ricotta.ngrok-free.dev/api';
+
   /// Alamat dasar API yang dipakai seluruh layanan.
   ///
-  /// Bisa dioverride saat menjalankan aplikasi, misalnya untuk HP fisik:
-  /// `flutter run --dart-define=API_BASE_URL=http://192.168.1.10:8000/api`
+  /// Prioritas:
+  /// 1. `--dart-define=API_BASE_URL=...` (jika diberikan saat `flutter run`)
+  /// 2. Web / desktop -> `127.0.0.1`
+  /// 3. Android (emulator & HP fisik) -> Ngrok
+  ///
+  /// Catatan:
+  /// - Emulator Android sebenarnya bisa langsung ke localhost laptop via
+  ///   `10.0.2.2`, tapi di sini default-nya Ngrok agar HP fisik dan
+  ///   emulator sama-sama bisa langsung `flutter run` tanpa flag.
+  /// - Saat Ngrok tidak aktif, ganti default ke `10.0.2.2` (emulator)
+  ///   atau beri `--dart-define=API_BASE_URL=http://192.168.x.x:8000/api`
+  ///   (HP fisik).
   static String get alamatDasar {
     final alamat =
         _alamatDariDefine.isNotEmpty ? _alamatDariDefine : _alamatDefault;
@@ -25,9 +40,10 @@ class KonfigurasiApi {
       return 'http://127.0.0.1:8000/api';
     }
 
-    // Android emulator memakai 10.0.2.2 untuk mengakses localhost komputer.
+    // Android (emulator & HP fisik) default ke Ngrok agar bisa langsung
+    // `flutter run` tanpa flag, selama Ngrok aktif di laptop.
     if (defaultTargetPlatform == TargetPlatform.android) {
-      return 'http://10.0.2.2:8000/api';
+      return _alamatNgrokDefault;
     }
 
     return 'http://127.0.0.1:8000/api';
@@ -49,7 +65,8 @@ class KonfigurasiApi {
       return '$base$cleanPath';
     }
 
-    // Jika URL mengarah ke localhost/127.0.0.1 tapi app berjalan di emulator Android atau IP LAN
+    // Jika URL mengarah ke localhost/127.0.0.1 tapi base API sudah memakai
+    // URL eksternal (Ngrok/IP LAN), ganti host-nya mengikuti base API.
     final baseApiUri = Uri.parse(alamatDasar);
     if ((uri.host == 'localhost' || uri.host == '127.0.0.1') &&
         (baseApiUri.host != 'localhost' && baseApiUri.host != '127.0.0.1')) {
