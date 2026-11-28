@@ -47,11 +47,6 @@
         <h2 class="font-semibold text-lg mt-4">{{ $admin->nama_lengkap }}</h2>
         <p class="text-xs text-gray-500 mt-0.5">NIP: {{ $admin->nip }}</p>
 
-        <div class="mt-5 rounded-xl bg-[#7B1038]/5 py-3 px-4">
-            <p class="text-[11px] font-semibold text-[#7B1038]">Status Akun</p>
-            <p class="text-lg font-bold text-[#5E0C2B]">Guru Aktif</p>
-        </div>
-
         <div class="mt-5 pt-4 border-t border-gray-100 flex justify-between text-xs text-gray-500">
             <span>Bergabung Sejak</span>
             <span class="text-gray-800 font-semibold">{{ $admin->created_at?->translatedFormat('F Y') ?? '-' }}</span>
