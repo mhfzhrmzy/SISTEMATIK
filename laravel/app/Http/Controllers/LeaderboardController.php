@@ -12,7 +12,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class LeaderboardController extends Controller
 {
-    public const DAFTAR_KELAS = ['X-1', 'X-2', '10-1', '10-2'];
+    public const DAFTAR_KELAS = ['X-1', 'X-2'];
 
     public const DAFTAR_JURUSAN = [
         'Teknik Alat Berat',
