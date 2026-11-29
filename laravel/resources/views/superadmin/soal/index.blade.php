@@ -28,33 +28,6 @@
                     </a>
                 </div>
 
-                @if(session('success'))
-                    <div class="rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 px-5 py-3.5 text-xs font-semibold flex items-center gap-2 mb-4">
-                        <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
-                        </svg>
-                        <span>{{ session('success') }}</span>
-                    </div>
-                @endif
-                @if(session('error'))
-                    <div class="rounded-2xl bg-red-50 border border-red-200 text-red-800 px-5 py-3.5 text-xs font-semibold flex items-center gap-2 mb-4">
-                        <svg class="w-4 h-4 text-red-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
-                        </svg>
-                        <span>{{ session('error') }}</span>
-                    </div>
-                @endif
-                @if($errors->any())
-                    <div class="rounded-2xl bg-red-50 border border-red-200 text-red-800 px-5 py-3.5 text-xs mb-4">
-                        <p class="font-bold mb-1">Terjadi kesalahan validasi:</p>
-                        <ul class="list-disc list-inside space-y-0.5">
-                            @foreach($errors->all() as $error)
-                                <li>{{ $error }}</li>
-                            @endforeach
-                        </ul>
-                    </div>
-                @endif
-
                 <!-- Section Import Spreadsheet / CSV -->
                 @if($soals->isEmpty())
                     <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-5 mb-8">

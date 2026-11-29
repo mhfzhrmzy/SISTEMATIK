@@ -22,22 +22,6 @@
                 </div>
             </div>
 
-            @if($errors->any())
-                <div class="rounded-2xl bg-red-50 border border-red-200 text-red-800 px-5 py-3.5 text-sm font-semibold space-y-1 shadow-sm">
-                    <p class="font-bold flex items-center gap-2">
-                        <svg class="w-5 h-5 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                        </svg>
-                        Gagal menyimpan materi:
-                    </p>
-                    <ul class="list-disc list-inside text-xs space-y-0.5 pl-6 font-normal">
-                        @foreach($errors->all() as $error)
-                            <li>{{ $error }}</li>
-                        @endforeach
-                    </ul>
-                </div>
-            @endif
-
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 <!-- Form Tambah Bahan Ajar -->
                 <div class="bg-white p-6 rounded-2xl border border-slate-200/70 shadow-sm">

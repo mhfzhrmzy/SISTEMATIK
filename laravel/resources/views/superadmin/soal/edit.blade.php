@@ -23,17 +23,6 @@
                     <a href="{{ route('superadmin.soal.index', $soal->id_quiz) }}" class="text-xs text-[#6D1837] hover:underline font-semibold">&larr; Batal</a>
                 </div>
 
-                @if($errors->any())
-                    <div class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl mb-4 text-xs">
-                        <p class="font-bold mb-1">Terjadi kesalahan validasi:</p>
-                        <ul class="list-disc list-inside space-y-0.5">
-                            @foreach($errors->all() as $error)
-                                <li>{{ $error }}</li>
-                            @endforeach
-                        </ul>
-                    </div>
-                @endif
-
                 <form action="{{ route('superadmin.soal.update', $soal) }}" method="POST" class="space-y-4">
                     @csrf @method('PUT')
                     <div>

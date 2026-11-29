@@ -32,8 +32,8 @@
         </a>
     </div>
 
-    {{-- Notifikasi Error --}}
-    @if ($errors->any())
+    @if (! $isSuperadmin && $errors->any())
+        {{-- Notifikasi Error --}}
         <div class="rounded-xl bg-rose-50 border border-rose-200 text-rose-800 p-4 text-xs sm:text-sm shadow-2xs">
             <p class="font-bold mb-1">Terjadi kesalahan input:</p>
             <ul class="list-disc list-inside space-y-0.5">
