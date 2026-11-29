@@ -56,7 +56,7 @@
                                 ->groupBy(fn ($lb) => (string) $lb->quiz->id_materi)
                                 ->map(fn ($grp) => (int) $grp->max('total_poin'));
                         @endphp
-                        <div class="siswa-target-row flex items-center justify-between gap-3 px-3.5 py-2.5" data-posttests='@json($posttestMap)'>
+                        <div class="siswa-target-row flex items-center justify-between gap-3 px-3.5 py-2.5" data-posttests='@json($posttestMap)' data-nisn="{{ $s->nisn }}">
                             <div class="flex items-center gap-3 min-w-0">
                                 <div class="w-7 h-7 rounded-lg bg-slate-100 {{ $accentTextCls }} flex items-center justify-center font-bold text-xs shrink-0 border border-slate-200">
                                     {{ strtoupper(substr($s->nama_lengkap, 0, 1)) }}
@@ -66,7 +66,14 @@
                                     <p class="text-[11px] text-slate-400">Kelas {{ str_replace(' ', '.', $s->kelas) }} | {{ $s->jurusan }}</p>
                                 </div>
                             </div>
-                            <span class="siswa-posttest-badge hidden inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold border shrink-0"></span>
+                            <div class="flex items-center gap-2 shrink-0">
+                                <span class="siswa-posttest-badge hidden inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold border"></span>
+                                <button type="button" class="btn-remove-siswa w-6 h-6 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-600 hover:text-rose-700 flex items-center justify-center transition border border-rose-200 hover:border-rose-300" title="Hapus siswa dari daftar">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/>
+                                    </svg>
+                                </button>
+                            </div>
                         </div>
                     @endforeach
                 </div>
@@ -126,7 +133,7 @@
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                     <label for="penerbit" class="block text-xs font-bold text-slate-700 mb-1">
-                        Instansi Penerbit
+                        Instansi Penerbit <span class="text-rose-500">*</span>
                     </label>
                     <input
                         type="text"
@@ -134,6 +141,7 @@
                         id="penerbit"
                         value="{{ old('penerbit', 'SMKN 2 Jember') }}"
                         class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs focus:outline-none focus:ring-2 {{ $focusFieldCls }} transition"
+                        required
                     >
                 </div>
 
@@ -224,12 +232,43 @@
 <script>
 document.addEventListener('DOMContentLoaded', function () {
     const selectMateri = document.getElementById('id_materi');
-    const rows = document.querySelectorAll('.siswa-target-row');
-    if (!selectMateri || !rows.length) return;
+    const rowsContainer = document.querySelector('.siswa-target-row')?.parentElement;
+    const countBadge = document.querySelector('.inline-flex.items-center.px-2\\.5.py-0\\.5');
+
+    if (!selectMateri || !rowsContainer) return;
+
+    function getActiveRows() {
+        return rowsContainer.querySelectorAll('.siswa-target-row:not(.hidden)');
+    }
+
+    function updateCountBadge() {
+        const activeCount = getActiveRows().length;
+        if (countBadge) {
+            countBadge.textContent = activeCount + ' siswa terpilih';
+        }
+        const submitBtn = document.querySelector('button[type="submit"]');
+        if (submitBtn) {
+            submitBtn.textContent = '';
+            const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            svg.setAttribute('class', 'w-4 h-4');
+            svg.setAttribute('fill', 'none');
+            svg.setAttribute('stroke', 'currentColor');
+            svg.setAttribute('viewBox', '0 0 24 24');
+            const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+            path.setAttribute('stroke-linecap', 'round');
+            path.setAttribute('stroke-linejoin', 'round');
+            path.setAttribute('stroke-width', '2');
+            path.setAttribute('d', 'M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z');
+            svg.appendChild(path);
+            submitBtn.appendChild(svg);
+            const textNode = document.createTextNode(' Terbitkan ke ' + activeCount + ' Siswa');
+            submitBtn.appendChild(textNode);
+        }
+    }
 
     function refreshPosttestBadges() {
         const materiId = selectMateri.value;
-        rows.forEach(function (row) {
+        getActiveRows().forEach(function (row) {
             const badge = row.querySelector('.siswa-posttest-badge');
             if (!badge) return;
 
@@ -262,7 +301,30 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
+    // Handle remove button clicks
+    rowsContainer.addEventListener('click', function(e) {
+        const removeBtn = e.target.closest('.btn-remove-siswa');
+        if (!removeBtn) return;
+
+        const row = removeBtn.closest('.siswa-target-row');
+        if (!row) return;
+
+        // Hide the row with animation
+        row.style.opacity = '0.5';
+        setTimeout(function() {
+            row.classList.add('hidden');
+            updateCountBadge();
+
+            // Check if no students left
+            if (getActiveRows().length === 0) {
+                alert('Minimal harus ada 1 siswa untuk menerbitkan sertifikat. Silakan kembali dan pilih siswa kembali.');
+                window.location.href = document.querySelector('a[href*="index"]')?.href || '#';
+            }
+        }, 150);
+    });
+
     selectMateri.addEventListener('change', refreshPosttestBadges);
     refreshPosttestBadges();
+    updateCountBadge();
 });
 </script>

@@ -62,8 +62,8 @@ class SertifikatSiswaController extends Controller
     {
         $validated = $request->validate([
             'judul_sertifikat' => ['required', 'string', 'max:255'],
-            'penerbit' => ['nullable', 'string', 'max:255'],
-            'tanggal_terbit' => ['nullable', 'date'],
+            'penerbit' => ['required', 'string', 'max:255'],
+            'tanggal_terbit' => ['required', 'date'],
             'deskripsi' => ['nullable', 'string'],
             'file_sertifikat' => ['required', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:2048'],
         ]);
@@ -74,8 +74,8 @@ class SertifikatSiswaController extends Controller
             'nisn' => $this->currentNisn(),
             'id_materi' => null,
             'judul_sertifikat' => $validated['judul_sertifikat'],
-            'penerbit' => $validated['penerbit'] ?? null,
-            'tanggal_terbit' => $validated['tanggal_terbit'] ?? null,
+            'penerbit' => $validated['penerbit'],
+            'tanggal_terbit' => $validated['tanggal_terbit'],
             'deskripsi' => $validated['deskripsi'] ?? null,
             'file_sertifikat' => $path,
             'tipe_sertifikat' => 'mandiri',

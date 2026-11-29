@@ -19,7 +19,15 @@ class GuruProfilController extends Controller
 
     public function updateFoto(Request $request)
     {
-        $request->validate(['foto' => 'required|image|mimes:jpg,jpeg,png|max:2048']);
+        $request->validate(
+            ['foto' => 'required|image|mimes:jpg,jpeg,png|max:2048'],
+            [
+                'foto.required' => 'Foto profil wajib diunggah.',
+                'foto.image' => 'File yang diunggah harus berupa gambar.',
+                'foto.mimes' => 'Format gambar harus jpg, jpeg, atau png.',
+                'foto.max' => 'Ukuran gambar maksimal 2MB.',
+            ]
+        );
 
         /** @var Guru $admin */
         $admin = auth('guru')->user();
@@ -51,10 +59,17 @@ class GuruProfilController extends Controller
 
     public function updatePassword(Request $request)
     {
-        $request->validate([
-            'password_lama' => 'required',
-            'password_baru' => 'required|min:8',
-        ]);
+        $request->validate(
+            [
+                'password_lama' => 'required',
+                'password_baru' => 'required|min:8',
+            ],
+            [
+                'password_lama.required' => 'Password lama harus diisi.',
+                'password_baru.required' => 'Password baru harus diisi.',
+                'password_baru.min' => 'Password baru minimal 8 karakter.',
+            ]
+        );
 
         /** @var Guru $admin */
         $admin = auth('guru')->user();

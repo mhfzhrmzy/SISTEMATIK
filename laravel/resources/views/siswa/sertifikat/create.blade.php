@@ -56,7 +56,7 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
                 <div>
                     <label for="penerbit" class="block text-sm font-medium text-gray-700 mb-2">
-                        Penerbit / Penyelenggara
+                        Penerbit / Penyelenggara <span class="text-rose-500">*</span>
                     </label>
                     <input
                         type="text"
@@ -65,12 +65,13 @@
                         value="{{ old('penerbit') }}"
                         placeholder="Contoh: Kemendikbudristek"
                         class="w-full px-4 py-3 rounded-xl text-base text-[#1F2937] bg-gray-50 border-0 placeholder-gray-500 focus:ring-2 focus:ring-[#7B1038] focus:outline-none transition shadow-xs"
+                        required
                     >
                 </div>
 
                 <div>
                     <label for="tanggal_terbit" class="block text-sm font-medium text-gray-700 mb-2">
-                        Tanggal Terbit
+                        Tanggal Terbit <span class="text-rose-500">*</span>
                     </label>
                     <input
                         type="date"
@@ -78,6 +79,7 @@
                         id="tanggal_terbit"
                         value="{{ old('tanggal_terbit') }}"
                         class="w-full px-4 py-3 rounded-xl text-base text-[#1F2937] bg-gray-50 border-0 placeholder-gray-500 focus:ring-2 focus:ring-[#7B1038] focus:outline-none transition shadow-xs"
+                        required
                     >
                 </div>
             </div>

@@ -28,7 +28,7 @@ class SertifikatController extends Controller
                     'kategori' => $item->kategori?->nama_kategori,
                     'penerbit' => $item->penerbit,
                     'deskripsi' => $item->deskripsi,
-                    'tanggal_terbit' => $item->tanggal_terbit,
+                    'tanggal_terbit' => $item->tanggal_terbit?->format('Y-m-d'),
                     'tipe_sertifikat' => $item->tipe_sertifikat,
                     'terverifikasi' => $item->terverifikasi,
                     'file_url' => $item->file_sertifikat
@@ -73,8 +73,8 @@ class SertifikatController extends Controller
     {
         $validated = $request->validate([
             'judul_sertifikat' => ['required', 'string', 'max:255'],
-            'penerbit' => ['nullable', 'string', 'max:255'],
-            'tanggal_terbit' => ['nullable', 'date'],
+            'penerbit' => ['required', 'string', 'max:255'],
+            'tanggal_terbit' => ['required', 'date'],
             'deskripsi' => ['nullable', 'string'],
             'file_sertifikat' => ['required', 'file', 'mimetypes:application/pdf,image/png,image/jpeg', 'max:2048'],
         ]);
@@ -86,8 +86,8 @@ class SertifikatController extends Controller
             'nisn' => $siswa->nisn,
             'id_materi' => null,
             'judul_sertifikat' => $validated['judul_sertifikat'],
-            'penerbit' => $validated['penerbit'] ?? null,
-            'tanggal_terbit' => $validated['tanggal_terbit'] ?? null,
+            'penerbit' => $validated['penerbit'],
+            'tanggal_terbit' => $validated['tanggal_terbit'],
             'deskripsi' => $validated['deskripsi'] ?? null,
             'file_sertifikat' => $path,
             'tipe_sertifikat' => 'mandiri',
@@ -99,7 +99,7 @@ class SertifikatController extends Controller
                 'id_sertifikat' => $sertifikat->id_sertifikat,
                 'judul_sertifikat' => $sertifikat->judul_sertifikat,
                 'penerbit' => $sertifikat->penerbit,
-                'tanggal_terbit' => $sertifikat->tanggal_terbit,
+                'tanggal_terbit' => $sertifikat->tanggal_terbit?->format('Y-m-d'),
                 'file_url' => Storage::disk('public')->url($path),
             ],
         ], 201);

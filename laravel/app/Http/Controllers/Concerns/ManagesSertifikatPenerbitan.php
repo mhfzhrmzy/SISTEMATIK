@@ -163,7 +163,7 @@ trait ManagesSertifikatPenerbitan
         $validated = $request->validate([
             'id_materi' => ['nullable', 'exists:materi,id_materi'],
             'judul_sertifikat' => ['required', 'string', 'max:255'],
-            'penerbit' => ['nullable', 'string', 'max:255'],
+            'penerbit' => ['required', 'string', 'max:255'],
             'deskripsi' => ['nullable', 'string'],
             'file_sertifikat' => ['required', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:2048'],
         ]);
