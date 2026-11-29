@@ -10,7 +10,7 @@ class KonfigurasiApi {
   // Default saat Ngrok aktif. Ganti URL ini saat Ngrok-nya restart
   // (Ngrok free biasanya dapat domain acak baru setiap kali dijalankan).
   static const String _alamatNgrokDefault =
-      ' https://proton-gracious-uselessly.ngrok-free.dev/api';
+      'https://proton-gracious-uselessly.ngrok-free.dev/api';
 
   /// Alamat dasar API yang dipakai seluruh layanan.
   ///
