@@ -149,7 +149,7 @@ class SuperadminManagementTest extends TestCase
                 'from' => 'superadmin',
                 'nisn' => '0051234571',
                 'nama_lengkap' => 'Andi Sultan',
-                'kelas' => '10 1',
+                'kelas' => 'X 1',
                 'tahun' => '2026',
                 'jurusan' => 'Teknik Komputer & Jaringan',
                 'password' => 'password123',
@@ -178,7 +178,7 @@ class SuperadminManagementTest extends TestCase
                 'from' => 'superadmin',
                 'nisn' => $siswa->nisn,
                 'nama_lengkap' => 'Andi Pratama Putra',
-                'kelas' => '10 1',
+                'kelas' => 'X 1',
                 'tahun' => '2026',
                 'jurusan' => 'Teknik Komputer & Jaringan',
             ]);

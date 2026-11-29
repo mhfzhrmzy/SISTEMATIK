@@ -20,7 +20,7 @@
                 Import CSV Siswa
             </button>
             <span class="rounded-full bg-amber-100 text-amber-800 px-3.5 py-1 text-xs font-bold shadow-xs">
-                {{ $siswas->count() }} Siswa Terdaftar
+                {{ $siswas instanceof \Illuminate\Contracts\Pagination\LengthAwarePaginator ? $siswas->total() : $siswas->count() }} Siswa Terdaftar
             </span>
         </div>
     </div>
@@ -159,5 +159,11 @@
                 </tbody>
             </table>
         </div>
+
+        @if ($siswas instanceof \Illuminate\Contracts\Pagination\LengthAwarePaginator && $siswas->hasPages())
+            <div class="mt-4">
+                {{ $siswas->withQueryString()->links() }}
+            </div>
+        @endif
     </div>
 </div>

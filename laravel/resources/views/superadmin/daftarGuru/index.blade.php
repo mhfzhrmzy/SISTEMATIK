@@ -128,7 +128,7 @@
 
         @if ($gurus instanceof \Illuminate\Contracts\Pagination\LengthAwarePaginator && $gurus->hasPages())
             <div class="mt-4">
-                {{ $gurus->links() }}
+                {{ $gurus->withQueryString()->links() }}
             </div>
         @endif
     </div>

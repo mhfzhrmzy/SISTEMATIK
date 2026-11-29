@@ -32,7 +32,13 @@ class SuperadminController extends Controller
                     ->orWhere('nama_lengkap', 'like', "%{$search}%");
             });
         }
-        $gurus = $guruQuery->get();
+
+        // Dashboard menampilkan 5 data; menu guru memakai paginator 10 per halaman.
+        if ($menu === 'guru') {
+            $gurus = $guruQuery->paginate(10, ['*'], 'guru_page');
+        } else {
+            $gurus = $guruQuery->take(7)->get();
+        }
 
         $siswaQuery = PenggunaSiswa::with('kelas.jurusan')->orderBy('nama_lengkap');
         if ($search !== '') {
@@ -49,7 +55,16 @@ class SuperadminController extends Controller
                     });
             });
         }
-        $siswas = $siswaQuery->get();
+
+        // Dashboard menampilkan 5 data; menu siswa memakai paginator 10 per halaman.
+        if ($menu === 'siswa') {
+            $siswas = $siswaQuery->paginate(10, ['*'], 'siswa_page');
+        } else {
+            $siswas = $siswaQuery->take(7)->get();
+        }
+
+        $guruTotal = Guru::count();
+        $siswaTotal = PenggunaSiswa::count();
 
         $materiCount = Materi::count();
         $quizCount = Quiz::count();
@@ -58,7 +73,9 @@ class SuperadminController extends Controller
 
         return view('superadmin.index', compact(
             'gurus',
+            'guruTotal',
             'siswas',
+            'siswaTotal',
             'materiCount',
             'quizCount',
             'sertifikatCount',

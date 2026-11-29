@@ -2,7 +2,7 @@
 <aside class="w-64 lg:w-72 bg-white border-r border-slate-200/80 flex flex-col justify-between shrink-0 sticky top-0 h-screen overflow-y-auto z-30 shadow-sm">
     <div>
         <!-- BRAND HEADER -->
-        <div class="p-5 border-b border-slate-100 flex items-center gap-3">
+        <div class="p-5 flex items-center gap-3">
             <div>
                 <h1 class="font-extrabold text-slate-900 tracking-tight text-sm leading-snug">SMKN 2 JEMBER</h1>
                 <p class="text-[10px] font-bold text-slate-400 tracking-wider uppercase">PORTAL SUPERADMIN</p>

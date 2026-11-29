@@ -163,7 +163,9 @@ class GuruManajemenController extends Controller
 
         $importedCount = 0;
         $skippedCount = 0;
-        $duplicateMessages = [];
+        $skippedIds = [];
+        $duplicateInFileIds = [];
+        $overwriteCount = 0;
         $seenNips = [];
         $seenNiks = [];
         $isFirstRow = true;
@@ -199,14 +201,14 @@ class GuruManajemenController extends Controller
             $namaLengkap = trim($row[1] ?? '');
             $passwordRaw = trim($row[4] ?? '');
 
-            // Cek duplikat di dalam CSV
+            // Cek duplikat di dalam file
             if ($nip && isset($seenNips[$nip])) {
-                $duplicateMessages[] = "NIP {$nip} duplikat.";
+                $duplicateInFileIds[] = $nip;
                 $skippedCount++;
                 continue;
             }
             if ($nik && isset($seenNiks[$nik])) {
-                $duplicateMessages[] = "NIK {$nik} duplikat.";
+                $duplicateInFileIds[] = $nik;
                 $skippedCount++;
                 continue;
             }
@@ -224,8 +226,7 @@ class GuruManajemenController extends Controller
                 }
 
                 if ($existing) {
-                    $identifier = $nip ? 'NIP: ' . $nip : 'NIK: ' . $nik;
-                    $duplicateMessages[] = "{$namaLengkap} ({$identifier}) overwrite.";
+                    $overwriteCount++;
                     $existing->update([
                         'nip' => $nip ?? $existing->nip,
                         'nik' => $nik ?? $existing->nik,
@@ -252,6 +253,7 @@ class GuruManajemenController extends Controller
 
                 $importedCount++;
             } else {
+                $skippedIds[] = $nip ?? $nik ?? ($namaLengkap ?: 'tanpa identitas');
                 $skippedCount++;
             }
         }
@@ -261,12 +263,19 @@ class GuruManajemenController extends Controller
         $redirectRoute = $request->input('from') === 'superadmin' ? 'superadmin.index' : 'guru.index';
         $redirectParameters = $request->input('from') === 'superadmin' ? ['menu' => 'guru'] : [];
 
-        $message = "Berhasil meng-import {$importedCount} data akun guru dari file CSV.";
-        if ($skippedCount > 0) {
-            $message .= " ({$skippedCount} baris dilewati karena data tidak valid)";
+        $message = "Import guru: {$importedCount} berhasil";
+        if (! empty($skippedIds)) {
+            $message .= ', ' . count($skippedIds) . ' dilewati (NIP/NIK: ' . implode(', ', $skippedIds) . ')';
         }
-        if (! empty($duplicateMessages)) {
-            $message .= ' Peringatan: ' . implode(' ', $duplicateMessages);
+        if (! empty($duplicateInFileIds)) {
+            $message .= ' Peringatan: ' . count($duplicateInFileIds) . ' terduplikat (' . implode(', ', $duplicateInFileIds) . ')';
+            if ($overwriteCount > 0) {
+                $message .= ', ' . $overwriteCount . ' overwrite.';
+            } else {
+                $message .= '.';
+            }
+        } elseif ($overwriteCount > 0) {
+            $message .= ' Peringatan: ' . $overwriteCount . ' overwrite.';
         }
 
         return redirect()->route($redirectRoute, $redirectParameters)->with('success', $message);

@@ -15,7 +15,7 @@
             <p class="text-[10px] font-semibold text-slate-500 tracking-wider uppercase mb-2">TOTAL AKUN GURU</p>
             <div class="flex items-baseline gap-2">
                 <span class="text-2xl font-semibold text-slate-800 tracking-tight">
-                    {{ $gurus instanceof \Illuminate\Contracts\Pagination\LengthAwarePaginator ? $gurus->total() : $gurus->count() }}
+                    {{ $guruTotal }}
                 </span>
                 <span class="text-xs font-medium text-slate-800">Pendidik</span>
             </div>
@@ -27,7 +27,7 @@
             <p class="text-[10px] font-semibold text-slate-500 tracking-wider uppercase mb-2">TOTAL AKUN SISWA</p>
             <div class="flex items-baseline gap-2">
                 <span class="text-2xl font-semibold text-slate-800 tracking-tight">
-                    {{ $siswas->count() }}
+                    {{ $siswaTotal }}
                 </span>
                 <span class="text-xs font-medium text-slite-800">Peserta Didik</span>
             </div>
@@ -67,7 +67,7 @@
                 <div class="flex items-center gap-2.5">
                     <div>
                         <h2 class="text-base font-bold text-black">Daftar Akun Guru</h2>
-                        <p class="text-[11px] text-black">Total {{ $gurus instanceof \Illuminate\Contracts\Pagination\LengthAwarePaginator ? $gurus->total() : $gurus->count() }} Guru Terdaftar</p>
+                        <p class="text-[11px] text-black">Total {{ $guruTotal }} Guru Terdaftar</p>
                     </div>
                 </div>
                 <a href="{{ route('superadmin.index', ['menu' => 'guru']) }}" class="text-xs font-bold text-[#4a101d] hover:underline flex items-center gap-1">
@@ -118,7 +118,7 @@
                 <div class="flex items-center gap-2.5">
                     <div>
                         <h2 class="text-base font-bold text-black">Daftar Akun Siswa</h2>
-                        <p class="text-[11px] text-black">Total {{ $siswas->count() }} Siswa Terdaftar</p>
+                        <p class="text-[11px] text-black">Total {{ $siswaTotal }} Siswa Terdaftar</p>
                     </div>
                 </div>
                 <a href="{{ route('superadmin.index', ['menu' => 'siswa']) }}" class="text-xs font-bold text-amber-600 hover:underline flex items-center gap-1">

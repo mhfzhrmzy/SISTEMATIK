@@ -15,7 +15,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 class SiswaManajemenController extends Controller
 {
     /** Daftar kelas yang tersedia di SMK. */
-    private const DAFTAR_KELAS = ['X-1', 'X-2', 'X 1', 'X 2', '10-1', '10-2', '10 1', '10 2'];
+    private const DAFTAR_KELAS = ['X-1', 'X-2', 'X 1', 'X 2'];
 
     /** Daftar jurusan yang tersedia di SMK. */
     private const DAFTAR_JURUSAN = [
@@ -165,7 +165,6 @@ class SiswaManajemenController extends Controller
     }
 
     /**
-    /**
      * Mengimpor data siswa dari file CSV.
      */
     public function importCsv(Request $request)
@@ -200,7 +199,9 @@ class SiswaManajemenController extends Controller
 
         $importedCount = 0;
         $skippedCount = 0;
-        $duplicateMessages = [];
+        $skippedNisns = [];
+        $duplicateInFileNisns = [];
+        $overwriteCount = 0;
         $seenNisns = [];
         $isFirstRow = true;
 
@@ -231,27 +232,38 @@ class SiswaManajemenController extends Controller
             $jurusan = trim($row[5] ?? '');
             $passwordRaw = trim($row[6] ?? '');
 
-            // Cek duplikat NISN di dalam CSV
+            // Cek duplikat NISN di dalam file
             if (strlen($nisn) === 10 && isset($seenNisns[$nisn])) {
-                $duplicateMessages[] = "NISN {$nisn} duplikat.";
+                $duplicateInFileNisns[] = $nisn;
                 $skippedCount++;
                 continue;
             }
 
             if (strlen($nisn) === 10 && $namaLengkap !== '') {
-                $existing = PenggunaSiswa::where('nisn', $nisn)->first();
-                if ($existing) {
-                    $duplicateMessages[] = "{$namaLengkap} (NISN: {$nisn}) overwrite.";
+                // Validasi kelas: harus ada di daftar kelas yang tersedia
+                if (! in_array($kelas, self::DAFTAR_KELAS, true)) {
+                    $skippedNisns[] = $nisn;
+                    $skippedCount++;
+                    continue;
                 }
 
-                if (! in_array($kelas, self::DAFTAR_KELAS, true)) {
-                    $kelas = 'X-1';
-                }
+                // Validasi tahun: harus 4 digit angka
                 if (! preg_match('/^\d{4}$/', $tahun)) {
-                    $tahun = date('Y');
+                    $skippedNisns[] = $nisn;
+                    $skippedCount++;
+                    continue;
                 }
+
+                // Validasi jurusan: harus ada di daftar jurusan yang tersedia
                 if (! in_array($jurusan, self::DAFTAR_JURUSAN, true)) {
-                    $jurusan = 'Teknik Komputer & Jaringan';
+                    $skippedNisns[] = $nisn;
+                    $skippedCount++;
+                    continue;
+                }
+
+                $existing = PenggunaSiswa::where('nisn', $nisn)->first();
+                if ($existing) {
+                    $overwriteCount++;
                 }
 
                 $parts = preg_split('/[\s\-]+/', $kelas);
@@ -275,6 +287,7 @@ class SiswaManajemenController extends Controller
                 $seenNisns[$nisn] = true;
                 $importedCount++;
             } else {
+                $skippedNisns[] = $nisn ?: ($namaLengkap ?: 'tanpa identitas');
                 $skippedCount++;
             }
         }
@@ -284,12 +297,19 @@ class SiswaManajemenController extends Controller
         $redirectRoute = $request->input('from') === 'superadmin' ? 'superadmin.index' : 'siswa.index';
         $redirectParameters = $request->input('from') === 'superadmin' ? ['menu' => 'siswa'] : [];
 
-        $message = "Berhasil meng-import {$importedCount} data akun siswa dari file CSV.";
-        if ($skippedCount > 0) {
-            $message .= " ({$skippedCount} baris dilewati karena data tidak valid)";
+        $message = "Import siswa: {$importedCount} berhasil";
+        if (! empty($skippedNisns)) {
+            $message .= ', ' . count($skippedNisns) . ' dilewati (NISN: ' . implode(', ', $skippedNisns) . ')';
         }
-        if (! empty($duplicateMessages)) {
-            $message .= ' Peringatan: ' . implode(' ', $duplicateMessages);
+        if (! empty($duplicateInFileNisns)) {
+            $message .= ' Peringatan: ' . count($duplicateInFileNisns) . ' terduplikat (' . implode(', ', $duplicateInFileNisns) . ')';
+            if ($overwriteCount > 0) {
+                $message .= ', ' . $overwriteCount . ' overwrite.';
+            } else {
+                $message .= '.';
+            }
+        } elseif ($overwriteCount > 0) {
+            $message .= ' Peringatan: ' . $overwriteCount . ' overwrite.';
         }
 
         return redirect()->route($redirectRoute, $redirectParameters)->with('success', $message);
