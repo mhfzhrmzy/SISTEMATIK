@@ -44,7 +44,7 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1">
-                            Tahun <span class="text-rose-500">*</span>
+                            Tahun
                         </label>
                         <input type="number"
                                name="tahun"
@@ -60,7 +60,7 @@
 
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1">
-                            Kelas <span class="text-rose-500">*</span>
+                            Kelas
                         </label>
                         <select name="kelas"
                                 id="kelas"
@@ -82,7 +82,7 @@
                 {{-- Jurusan --}}
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">
-                        Jurusan <span class="text-rose-500">*</span>
+                        Jurusan
                     </label>
                     <select name="jurusan"
                             id="jurusan"
@@ -116,7 +116,7 @@
                 {{-- Judul Materi --}}
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">
-                        Judul Materi <span class="text-rose-500">*</span>
+                        Judul Materi
                     </label>
                     <input type="text"
                            name="judul_materi"
@@ -148,7 +148,7 @@
                 {{-- Upload File Modul --}}
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">
-                        Upload File Modul <span class="text-rose-500">*</span>
+                        Upload File Modul
                     </label>
                     <div class="relative">
                         <input type="file"

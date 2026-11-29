@@ -30,7 +30,7 @@
             {{-- Teks Pertanyaan --}}
             <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">
-                    Teks Pertanyaan <span class="text-rose-500">*</span>
+                    Teks Pertanyaan
                 </label>
                 <textarea name="pertanyaan"
                           rows="3"
@@ -41,7 +41,7 @@
             {{-- Pilihan Jawaban & Kunci --}}
             <div class="space-y-2">
                 <div class="flex items-center justify-between">
-                    <label class="block text-xs font-bold text-slate-700">Pilihan Ganda &amp; Kunci Jawaban <span class="text-rose-500">*</span></label>
+                    <label class="block text-xs font-bold text-slate-700">Pilihan Ganda &amp; Kunci Jawaban</label>
                     <span class="text-[11px] text-slate-500">Pilih opsi radio (A/B/C/D) untuk jawaban benar</span>
                 </div>
 

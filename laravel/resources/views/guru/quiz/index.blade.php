@@ -29,7 +29,7 @@
             {{-- 1. Pilih Materi --}}
             <div class="md:col-span-1">
                 <label class="block text-xs font-bold text-slate-700 mb-1">
-                    Pilih Materi <span class="text-rose-500">*</span>
+                    Pilih Materi
                 </label>
                 <div class="relative" id="customDropdownMateri">
                     <select name="id_materi"
@@ -85,7 +85,7 @@
             {{-- 2. Tipe Test --}}
             <div class="md:col-span-1">
                 <label class="block text-xs font-bold text-slate-700 mb-1">
-                    Tipe Test <span class="text-rose-500">*</span>
+                    Tipe Test
                 </label>
                 <div class="relative" id="customDropdownTipe">
                     <select name="tipe_test"
@@ -130,7 +130,7 @@
             {{-- 3. Timer Total --}}
             <div class="md:col-span-1">
                 <label class="block text-xs font-bold text-slate-700 mb-1">
-                    Timer Pengerjaan <span class="text-rose-500">*</span>
+                    Timer Pengerjaan
                 </label>
                 <div class="relative">
                     <input type="number"
@@ -155,7 +155,7 @@
             {{-- 4. Tanggal Pelaksanaan --}}
             <div class="md:col-span-1">
                 <label class="block text-xs font-bold text-slate-700 mb-1">
-                    Tanggal Pelaksanaan <span class="text-rose-500">*</span>
+                    Tanggal Pelaksanaan
                 </label>
                 <input type="date"
                        name="tanggal"
@@ -174,7 +174,7 @@
             <div id="blok-posttest" class="md:col-span-4 grid grid-cols-1 md:grid-cols-2 gap-4 bg-white p-4 rounded-xl border border-slate-200/90 shadow-2xs">
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">
-                        Jam Mulai <span id="label-tipe-jam">Quiz</span> <span class="text-rose-500">*</span>
+                        Jam Mulai <span id="label-tipe-jam">Quiz</span>
                         <span class="sr-only">Jam Mulai Post-Test</span>
                     </label>
                     @php

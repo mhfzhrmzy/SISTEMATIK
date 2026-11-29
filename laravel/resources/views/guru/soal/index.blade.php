@@ -323,7 +323,7 @@ function tambahSoal() {
             <button type="button" onclick="hapusForm(${i})" class="text-xs text-slate-500 hover:text-rose-600 font-bold border border-slate-200 hover:border-rose-200 bg-slate-50 hover:bg-rose-50 rounded-lg px-2.5 py-1 transition cursor-pointer">✕ Hapus Form</button>
         </div>
         <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Teks Pertanyaan <span class="text-rose-500">*</span></label>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Teks Pertanyaan</label>
             <textarea name="soals[${i}][pertanyaan]" rows="2" placeholder="Tuliskan butir soal atau pertanyaan di sini..." required
                 data-pertanyaan="true" data-form-no="${formNo}"
                 oninput="checkDuplicates()"
@@ -332,7 +332,7 @@ function tambahSoal() {
         <div id="dup-hint-${i}" class="hidden text-xs text-rose-600 font-medium"></div>
         <div class="space-y-2">
             <div class="flex items-center justify-between">
-                <label class="block text-xs font-bold text-slate-700">Pilihan Ganda &amp; Kunci Jawaban <span class="text-rose-500">*</span></label>
+                <label class="block text-xs font-bold text-slate-700">Pilihan Ganda &amp; Kunci Jawaban</label>
                 <span class="text-[11px] text-slate-500">Pilih opsi radio (A/B/C/D) untuk jawaban benar</span>
             </div>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
