@@ -28,13 +28,13 @@ class MateriSeeder extends Seeder
 
         $materis = [
             [
-                'nip' => $guru->nip,
+                'guru_id' => $guru->id,
                 'id_kelas' => $kelas?->id_kelas,
                 'judul_materi' => 'Pengenalan Jaringan Komputer',
                 'isi_materi' => 'Materi dasar tentang jaringan komputer, topologi, dan perangkat jaringan.',
             ],
             [
-                'nip' => $guru->nip,
+                'guru_id' => $guru->id,
                 'id_kelas' => $kelas?->id_kelas,
                 'judul_materi' => 'Sistem Operasi Jaringan',
                 'isi_materi' => 'Pengenalan sistem operasi yang digunakan di jaringan: Linux Server dan Windows Server.',

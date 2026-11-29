@@ -9,7 +9,9 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('guru', function (Blueprint $table) {
-            $table->string('nip', 18)->primary();
+            $table->id();
+            $table->string('nip', 18)->nullable()->unique();
+            $table->string('nik', 16)->nullable()->unique();
             $table->string('nama_lengkap', 60);
             $table->string('password');
             $table->string('foto_profile')->nullable();

@@ -44,7 +44,7 @@ return new class extends Migration
         DB::statement('DROP VIEW IF EXISTS `v_materi`');
         DB::statement("
             CREATE VIEW `v_materi` AS
-            SELECT m.`id_materi`, m.`nip`, m.`id_kelas`,
+            SELECT m.`id_materi`, m.`nip`, m.`guru_id`, m.`id_kelas`,
                    j.`nama_jurusan` AS `jurusan`,
                    {$concatExpr} AS `kelas`,
                    k.`tahun`, m.`judul_materi`, m.`isi_materi`, m.`upload_file`

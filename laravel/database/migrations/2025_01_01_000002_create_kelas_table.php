@@ -12,7 +12,7 @@ return new class extends Migration
             $table->id('id_kelas');
             $table->unsignedTinyInteger('id_jurusan');
             $table->unsignedTinyInteger('tingkat')->comment('10');
-            $table->unsignedTinyInteger('rombel')->comment('nomor rombongan belajar: 1, 2, ...');
+            $table->unsignedTinyInteger('rombel')->comment('nomor rombongan belajar: 1, 2');
             $table->string('tahun', 4);
             $table->timestamps();
 
