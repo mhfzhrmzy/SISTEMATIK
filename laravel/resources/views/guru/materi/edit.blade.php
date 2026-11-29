@@ -8,8 +8,7 @@
     {{-- Header --}}
     <div class="flex items-center justify-between border-b border-slate-100 pb-4">
         <div>
-            <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight mb-1">Edit Bahan Ajar</h1>
-            <p class="text-xs sm:text-sm text-slate-500">Perbarui rincian materi, kelas, jurusan, atau ganti file lampiran modul pembelajaran.</p>
+            <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">Edit Bahan Ajar</h1>
         </div>
 
         <a href="{{ route('materi.index') }}"
