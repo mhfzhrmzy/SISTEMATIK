@@ -33,6 +33,7 @@ class SuperadminController extends Controller
             });
         }
         $gurus = $guruQuery->get();
+        $gurusTotal = $gurus->count();
 
         $siswaQuery = PenggunaSiswa::with('kelas.jurusan')->orderBy('nama_lengkap');
         if ($search !== '') {
@@ -58,6 +59,7 @@ class SuperadminController extends Controller
 
         return view('superadmin.index', compact(
             'gurus',
+            'gurusTotal',
             'siswas',
             'materiCount',
             'quizCount',
