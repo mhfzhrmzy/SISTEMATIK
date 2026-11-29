@@ -31,7 +31,7 @@ class SiswaManajemenController extends Controller
      */
     public function index()
     {
-        $siswas = PenggunaSiswa::with('kelas.jurusan')->latest()->paginate(10);
+        $siswas = PenggunaSiswa::with('kelas.jurusan')->latest()->get();
 
         return view('siswa.index', compact('siswas'));
     }
@@ -183,66 +183,37 @@ class SiswaManajemenController extends Controller
             return back()->with('error', 'Gagal membaca file CSV.');
         }
 
-        // 1. Baca baris pertama untuk deteksi delimiter (titik koma atau koma)
-        $firstLine = fgets($handle);
-        if ($firstLine === false) {
-            fclose($handle);
-            return back()->with('error', 'File CSV kosong.');
+        $firstRow = fgetcsv($handle, 2000, ',');
+
+        if ($firstRow && count($firstRow) === 1 && str_contains($firstRow[0], ';')) {
+            rewind($handle);
+            fgetcsv($handle, 2000, ';');
+            $delimiter = ';';
+        } else {
+            $delimiter = ',';
         }
 
-        // Hapus karakter UTF-8 BOM jika ada agar pengecekan header akurat
-        $firstLine = preg_replace('/^\xEF\xBB\xBF/', '', $firstLine);
-        $delimiter = substr_count($firstLine, ';') >= substr_count($firstLine, ',') ? ';' : ',';
-
-        // Kembalikan pointer ke awal file setelah deteksi
-        rewind($handle);
-
         $importedCount = 0;
-        $skippedCount = 0;
-        $duplicateMessages = [];
-        $seenNisns = [];
-        $isFirstRow = true;
 
         while (($row = fgetcsv($handle, 2000, $delimiter)) !== false) {
             if (empty(array_filter($row))) {
                 continue;
             }
 
-            // Bersihkan BOM pada sel pertama baris pertama
-            if ($isFirstRow) {
-                $row[0] = preg_replace('/^\xEF\xBB\xBF/', '', $row[0] ?? '');
-                $isFirstRow = false;
-            }
-
-            // Lewati baris header
-            $col0 = strtolower(trim($row[0] ?? ''));
-            if ($col0 === 'no' || $col0 === 'nisn') {
+            $nisnRaw = trim($row[0] ?? '');
+            if (strtolower($nisnRaw) === 'nisn') {
                 continue;
             }
 
-            // Format: no, nisn, nama_lengkap, kelas, tahun, jurusan, password
-            $nisnRaw = trim($row[1] ?? '');
             $digitsOnly = preg_replace('/[^0-9]/', '', $nisnRaw);
             $nisn = str_pad($digitsOnly, 10, '0', STR_PAD_LEFT);
-            $namaLengkap = trim($row[2] ?? '');
-            $kelas = trim($row[3] ?? '');
-            $tahun = trim($row[4] ?? '');
-            $jurusan = trim($row[5] ?? '');
-            $passwordRaw = trim($row[6] ?? '');
-
-            // Cek duplikat NISN di dalam CSV
-            if (strlen($nisn) === 10 && isset($seenNisns[$nisn])) {
-                $duplicateMessages[] = "NISN {$nisn} duplikat.";
-                $skippedCount++;
-                continue;
-            }
+            $namaLengkap = trim($row[1] ?? '');
+            $kelas = trim($row[2] ?? '');
+            $tahun = trim($row[3] ?? '');
+            $jurusan = trim($row[4] ?? '');
+            $passwordRaw = trim($row[5] ?? '');
 
             if (strlen($nisn) === 10 && $namaLengkap !== '') {
-                $existing = PenggunaSiswa::where('nisn', $nisn)->first();
-                if ($existing) {
-                    $duplicateMessages[] = "{$namaLengkap} (NISN: {$nisn}) overwrite.";
-                }
-
                 if (! in_array($kelas, self::DAFTAR_KELAS, true)) {
                     $kelas = 'X-1';
                 }
@@ -271,10 +242,7 @@ class SiswaManajemenController extends Controller
                     ]
                 );
 
-                $seenNisns[$nisn] = true;
                 $importedCount++;
-            } else {
-                $skippedCount++;
             }
         }
 
@@ -283,37 +251,25 @@ class SiswaManajemenController extends Controller
         $redirectRoute = $request->input('from') === 'superadmin' ? 'superadmin.index' : 'siswa.index';
         $redirectParameters = $request->input('from') === 'superadmin' ? ['menu' => 'siswa'] : [];
 
-        $message = "Berhasil meng-import {$importedCount} data akun siswa dari file CSV.";
-        if ($skippedCount > 0) {
-            $message .= " ({$skippedCount} baris dilewati karena data tidak valid)";
-        }
-        if (! empty($duplicateMessages)) {
-            $message .= ' Peringatan: ' . implode(' ', $duplicateMessages);
-        }
-
-        return redirect()->route($redirectRoute, $redirectParameters)->with('success', $message);
+        return redirect()->route($redirectRoute, $redirectParameters)
+            ->with('success', "Berhasil meng-import {$importedCount} data akun siswa dari file CSV.");
     }
 
     /**
-     * Mengunduh template CSV yang otomatis terpisah per kolom di Excel.
+     * Mengunduh template CSV kosong untuk pengisian data siswa.
      */
     public function downloadTemplate(): StreamedResponse
     {
         $headers = [
-            'Content-Type' => 'text/csv; charset=UTF-8',
+            'Content-Type' => 'text/csv',
             'Content-Disposition' => 'attachment; filename="template_data_siswa.csv"',
         ];
 
         return response()->stream(function () {
             $handle = fopen('php://output', 'w');
-
-            // Tambahkan UTF-8 BOM agar Excel langsung mengenali format kolom
-            fwrite($handle, "\xEF\xBB\xBF");
-
-            // Gunakan titik koma (;) sebagai pemisah kolom
-            fputcsv($handle, ['no', 'nisn', 'nama_lengkap', 'kelas', 'tahun', 'jurusan', 'password'], ';');
-            fputcsv($handle, [1, '0051234567', 'Ahmad Subagyo', 'X-1', '2026', 'Teknik Komputer & Jaringan', 'password123'], ';');
-
+            fputcsv($handle, ['nisn', 'nama_lengkap', 'kelas', 'tahun', 'jurusan', 'password']);
+            fputcsv($handle, ['0051234567', 'Ahmad Subagyo', 'X-1', '2026', 'Teknik Komputer & Jaringan', 'password123']);
+            fputcsv($handle, ['0051234568', 'Budi Utomo', 'X-2', '2026', 'Desain Komunikasi Visual', 'password123']);
             fclose($handle);
         }, 200, $headers);
     }
