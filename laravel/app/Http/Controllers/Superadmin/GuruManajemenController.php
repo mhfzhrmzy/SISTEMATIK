@@ -18,7 +18,7 @@ class GuruManajemenController extends Controller
      */
     public function index()
     {
-        $gurus = Guru::latest()->get();
+        $gurus = Guru::latest()->paginate(10);
 
         return view('guru.index', compact('gurus'));
     }
@@ -147,65 +147,93 @@ class GuruManajemenController extends Controller
             return back()->with('error', 'Gagal membaca file CSV.');
         }
 
-        $firstRow = fgetcsv($handle, 2000, ',');
-
-        if ($firstRow && count($firstRow) === 1 && str_contains($firstRow[0], ';')) {
-            rewind($handle);
-            fgetcsv($handle, 2000, ';');
-            $delimiter = ';';
-        } else {
-            $delimiter = ',';
+        // 1. Baca baris pertama untuk deteksi delimiter (titik koma atau koma)
+        $firstLine = fgets($handle);
+        if ($firstLine === false) {
+            fclose($handle);
+            return back()->with('error', 'File CSV kosong.');
         }
+
+        // Hapus karakter UTF-8 BOM jika ada agar pengecekan header akurat
+        $firstLine = preg_replace('/^\xEF\xBB\xBF/', '', $firstLine);
+        $delimiter = substr_count($firstLine, ';') >= substr_count($firstLine, ',') ? ';' : ',';
+
+        // Kembalikan pointer ke awal file setelah deteksi
+        rewind($handle);
 
         $importedCount = 0;
         $skippedCount = 0;
+        $duplicateMessages = [];
+        $seenNips = [];
+        $seenNiks = [];
+        $isFirstRow = true;
 
         while (($row = fgetcsv($handle, 2000, $delimiter)) !== false) {
             if (empty(array_filter($row))) {
                 continue;
             }
 
-            $nipRaw = trim($row[0] ?? '');
-            if (strtolower($nipRaw) === 'nip') {
+            // Bersihkan BOM pada sel pertama baris pertama
+            if ($isFirstRow) {
+                $row[0] = preg_replace('/^\xEF\xBB\xBF/', '', $row[0] ?? '');
+                $isFirstRow = false;
+            }
+
+            // Lewati baris header (baik 'nama_guru' maupun 'nama guru')
+            $col0 = strtolower(trim($row[0] ?? ''));
+            $col1 = strtolower(trim($row[1] ?? ''));
+            if ($col0 === 'no' || in_array($col1, ['nama_guru', 'nama guru'])) {
                 continue;
             }
 
-            // Parse NIP
+            // Parse NIP (18 digit)
+            $nipRaw = trim($row[2] ?? '');
             $digitsOnly = preg_replace('/[^0-9]/', '', $nipRaw);
             $nip = strlen($digitsOnly) === 18 ? $digitsOnly : null;
 
-            // Parse NIK
-            $nikRaw = trim($row[1] ?? '');
+            // Parse NIK (16 digit)
+            $nikRaw = trim($row[3] ?? '');
             $nikDigitsOnly = preg_replace('/[^0-9]/', '', $nikRaw);
             $nik = strlen($nikDigitsOnly) === 16 ? $nikDigitsOnly : null;
 
-            $namaLengkap = trim($row[2] ?? '');
-            $passwordRaw = trim($row[3] ?? '');
+            $namaLengkap = trim($row[1] ?? '');
+            $passwordRaw = trim($row[4] ?? '');
 
-            // Minimal salah satu (NIP atau NIK) harus ada dan nama lengkap harus ada
+            // Cek duplikat di dalam CSV
+            if ($nip && isset($seenNips[$nip])) {
+                $duplicateMessages[] = "NIP {$nip} duplikat.";
+                $skippedCount++;
+                continue;
+            }
+            if ($nik && isset($seenNiks[$nik])) {
+                $duplicateMessages[] = "NIK {$nik} duplikat.";
+                $skippedCount++;
+                continue;
+            }
+
+            // Minimal salah satu (NIP atau NIK) harus valid dan nama lengkap terisi
             if (($nip || $nik) && $namaLengkap !== '') {
                 $password = $passwordRaw !== '' ? Hash::make($passwordRaw) : Hash::make('password123');
 
-                // Cari berdasarkan NIP atau NIK
                 $existing = null;
                 if ($nip) {
                     $existing = Guru::where('nip', $nip)->first();
                 }
-                if (!$existing && $nik) {
+                if (! $existing && $nik) {
                     $existing = Guru::where('nik', $nik)->first();
                 }
 
                 if ($existing) {
-                    // Update existing
+                    $identifier = $nip ? 'NIP: ' . $nip : 'NIK: ' . $nik;
+                    $duplicateMessages[] = "{$namaLengkap} ({$identifier}) overwrite.";
                     $existing->update([
-                        'nip' => $nip,
-                        'nik' => $nik,
+                        'nip' => $nip ?? $existing->nip,
+                        'nik' => $nik ?? $existing->nik,
                         'nama_lengkap' => $namaLengkap,
                         'password' => $password,
                         'dibuat_oleh' => Auth::guard('superadmin')->id(),
                     ]);
                 } else {
-                    // Create new
                     Guru::create([
                         'nip' => $nip,
                         'nik' => $nik,
@@ -213,6 +241,13 @@ class GuruManajemenController extends Controller
                         'password' => $password,
                         'dibuat_oleh' => Auth::guard('superadmin')->id(),
                     ]);
+                }
+
+                if ($nip) {
+                    $seenNips[$nip] = true;
+                }
+                if ($nik) {
+                    $seenNiks[$nik] = true;
                 }
 
                 $importedCount++;
@@ -230,26 +265,33 @@ class GuruManajemenController extends Controller
         if ($skippedCount > 0) {
             $message .= " ({$skippedCount} baris dilewati karena data tidak valid)";
         }
+        if (! empty($duplicateMessages)) {
+            $message .= ' Peringatan: ' . implode(' ', $duplicateMessages);
+        }
 
         return redirect()->route($redirectRoute, $redirectParameters)->with('success', $message);
     }
 
     /**
-     * Mengunduh template CSV kosong untuk pengisian data guru.
+     * Mengunduh template CSV yang otomatis terpisah per kolom di Excel.
      */
     public function downloadTemplate(): StreamedResponse
     {
         $headers = [
-            'Content-Type' => 'text/csv',
+            'Content-Type' => 'text/csv; charset=UTF-8',
             'Content-Disposition' => 'attachment; filename="template_data_guru.csv"',
         ];
 
         return response()->stream(function () {
             $handle = fopen('php://output', 'w');
-            fputcsv($handle, ['nip', 'nik', 'nama_lengkap', 'password']);
-            fputcsv($handle, ['198501012010011001', '3509010185010001', 'Budi Santoso S.Pd', 'password123']);
-            fputcsv($handle, ['', '3509031588030002', 'Siti Rahmawati M.Kom', 'password123']);
-            fputcsv($handle, ['199005202015031003', '', 'Ahmad Fauzi S.T', 'password123']);
+
+            // Tambahkan UTF-8 BOM agar Excel langsung mengenali format kolom
+            fwrite($handle, "\xEF\xBB\xBF");
+
+            // Gunakan titik koma (;) sebagai pemisah kolom
+            fputcsv($handle, ['no', 'nama_guru', 'nip', 'nik', 'password'], ';');
+            fputcsv($handle, [1, 'Budi Santoso, S.Pd', '199001012020011001', '3509010190010001', 'password123'], ';');
+
             fclose($handle);
         }, 200, $headers);
     }

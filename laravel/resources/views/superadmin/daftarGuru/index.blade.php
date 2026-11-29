@@ -21,7 +21,7 @@
                 Import CSV Guru
             </button>
             <span class="rounded-full bg-blue-100 text-blue-700 px-3.5 py-1 text-xs font-bold shadow-xs">
-                {{ $gurus->count() }} Guru Terdaftar
+                {{ $gurus instanceof \Illuminate\Contracts\Pagination\LengthAwarePaginator ? $gurus->total() : $gurus->count() }} Guru Terdaftar
             </span>
         </div>
     </div>
@@ -125,5 +125,11 @@
                 </tbody>
             </table>
         </div>
+
+        @if ($gurus instanceof \Illuminate\Contracts\Pagination\LengthAwarePaginator && $gurus->hasPages())
+            <div class="mt-4">
+                {{ $gurus->links() }}
+            </div>
+        @endif
     </div>
 </div>

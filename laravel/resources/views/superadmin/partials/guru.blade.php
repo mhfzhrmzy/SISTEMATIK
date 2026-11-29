@@ -6,7 +6,7 @@
             <p class="text-xs text-slate-500 mt-1">Tambah, perbarui, atau hapus data akun guru pengampu.</p>
         </div>
         <span class="rounded-full bg-blue-100 text-blue-700 px-3.5 py-1 text-xs font-bold shadow-xs">
-            {{ $gurus->count() }} Akun Registered
+            {{ $gurus instanceof \Illuminate\Contracts\Pagination\LengthAwarePaginator ? $gurus->total() : $gurus->count() }} Akun Registered
         </span>
     </div>
 
@@ -108,5 +108,11 @@
                 </tbody>
             </table>
         </div>
+
+        @if ($gurus instanceof \Illuminate\Contracts\Pagination\LengthAwarePaginator && $gurus->hasPages())
+            <div class="mt-4">
+                {{ $gurus->links() }}
+            </div>
+        @endif
     </div>
 </div>

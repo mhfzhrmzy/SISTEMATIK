@@ -86,6 +86,12 @@
                 </tbody>
             </table>
         </div>
+
+        @if ($siswas->hasPages())
+            <div class="mt-4">
+                {{ $siswas->links() }}
+            </div>
+        @endif
     </div>
 </div>
 @endsection

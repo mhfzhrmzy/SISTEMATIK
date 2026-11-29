@@ -15,7 +15,7 @@
             <p class="text-[10px] font-semibold text-slate-500 tracking-wider uppercase mb-2">TOTAL AKUN GURU</p>
             <div class="flex items-baseline gap-2">
                 <span class="text-2xl font-semibold text-slate-800 tracking-tight">
-                    {{ $gurus->count() }}
+                    {{ $gurus instanceof \Illuminate\Contracts\Pagination\LengthAwarePaginator ? $gurus->total() : $gurus->count() }}
                 </span>
                 <span class="text-xs font-medium text-slate-800">Pendidik</span>
             </div>
@@ -35,34 +35,28 @@
         </div>
 
         <!-- Card 3: Modul Materi -->
-        <a href="{{ route('superadmin.materi.index') }}" class="block bg-white rounded-2xl p-5 border border-slate-200/70 shadow-sm hover:border-[#6D1837]/40 transition group">
-            <div class="flex items-center justify-between mb-2">
-                <p class="text-[10px] font-semibold text-slate-500 tracking-wider uppercase">TOTAL MATERI</p>
-                <span class="text-xs text-[#6D1837] font-bold group-hover:translate-x-0.5 transition-transform">&rarr;</span>
-            </div>
+        <div class="bg-white rounded-2xl p-5 border border-slate-200/70 shadow-sm">
+            <p class="text-[10px] font-semibold text-slate-500 tracking-wider uppercase mb-2">TOTAL MATERI</p>
             <div class="flex items-baseline gap-2">
                 <span class="text-2xl font-semibold text-slate-800 tracking-tight">
                     {{ $materiCount }}
                 </span>
                 <span class="text-xs font-medium text-slate-800">Materi</span>
             </div>
-            <p class="text-xs font-normal text-slate-400 mt-2">Kelola Bahan Ajar</p>
-        </a>
+            <p class="text-xs font-normal text-slate-400 mt-2">Terdaftar di sistem</p>
+        </div>
 
         <!-- Card 4: Quiz -->
-        <a href="{{ route('superadmin.quiz.index') }}" class="block bg-white rounded-2xl p-5 border border-slate-200/70 shadow-sm hover:border-[#6D1837]/40 transition group">
-            <div class="flex items-center justify-between mb-2">
-                <p class="text-[10px] font-semibold text-slate-500 tracking-wider uppercase">TOTAL QUIZ</p>
-                <span class="text-xs text-[#6D1837] font-bold group-hover:translate-x-0.5 transition-transform">&rarr;</span>
-            </div>
+        <div class="bg-white rounded-2xl p-5 border border-slate-200/70 shadow-sm">
+            <p class="text-[10px] font-semibold text-slate-500 tracking-wider uppercase mb-2">TOTAL QUIZ</p>
             <div class="flex items-baseline gap-2">
                 <span class="text-2xl font-semibold text-slate-800 tracking-tight">
                     {{ $quizCount }}
                 </span>
-                <span class="text-xs font-medium text-black">Quiz</span>
+                <span class="text-xs font-medium text-slate-800">Quiz</span>
             </div>
-            <p class="text-xs font-normal text-slate-400 mt-2">Kelola Quiz Pembelajaran</p>
-        </a>
+            <p class="text-xs font-normal text-slate-400 mt-2">Terdaftar di sistem</p>
+        </div>
     </div>
 
     <!-- LOWER 2-COLUMN SECTION: DAFTAR GURU & DAFTAR SISWA -->
@@ -73,7 +67,7 @@
                 <div class="flex items-center gap-2.5">
                     <div>
                         <h2 class="text-base font-bold text-black">Daftar Akun Guru</h2>
-                        <p class="text-[11px] text-black">Total {{ $gurus->count() }} Guru Terdaftar</p>
+                        <p class="text-[11px] text-black">Total {{ $gurus instanceof \Illuminate\Contracts\Pagination\LengthAwarePaginator ? $gurus->total() : $gurus->count() }} Guru Terdaftar</p>
                     </div>
                 </div>
                 <a href="{{ route('superadmin.index', ['menu' => 'guru']) }}" class="text-xs font-bold text-[#4a101d] hover:underline flex items-center gap-1">
