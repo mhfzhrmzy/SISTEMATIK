@@ -32,18 +32,6 @@
         </a>
     </div>
 
-    @if (! $isSuperadmin && $errors->any())
-        {{-- Notifikasi Error --}}
-        <div class="rounded-xl bg-rose-50 border border-rose-200 text-rose-800 p-4 text-xs sm:text-sm shadow-2xs">
-            <p class="font-bold mb-1">Terjadi kesalahan input:</p>
-            <ul class="list-disc list-inside space-y-0.5">
-                @foreach ($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
-        </div>
-    @endif
-
     {{-- Form Terbitkan Sertifikat --}}
     <div class="bg-slate-50/70 rounded-2xl border border-slate-200/80 p-6 sm:p-7 shadow-2xs">
         <form action="{{ route($routePrefix . '.store') }}" method="POST" enctype="multipart/form-data" class="space-y-4">

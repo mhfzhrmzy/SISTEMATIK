@@ -21,18 +21,6 @@
         </a>
     </div>
 
-    {{-- Notifikasi Error --}}
-    @if($errors->any())
-        <div class="rounded-xl bg-rose-50 border border-rose-200 text-rose-800 p-4 text-xs sm:text-sm shadow-2xs">
-            <p class="font-bold mb-1">Terjadi kesalahan validasi:</p>
-            <ul class="list-disc list-inside space-y-0.5">
-                @foreach($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
-        </div>
-    @endif
-
     {{-- Form Edit Soal --}}
     <div class="bg-slate-50/70 rounded-2xl border border-slate-200/80 p-6 sm:p-7 shadow-2xs">
         <form action="{{ route('guru.soal.update', $soal) }}" method="POST" class="space-y-4">
