@@ -33,15 +33,15 @@ class MateriManajemenController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $request->validate([
-            'nip' => 'required|exists:guru,nip',
+            'guru_id' => 'required|exists:guru,id',
             'kelas' => 'required|in:X-1,X-2,X 1,X 2,10 1,10 2,10-1,10-2',
             'tahun' => 'required|digits:4|integer|min:2020|max:2099',
             'jurusan' => 'required|in:Teknik Alat Berat,Teknik Kendaraan Ringan,Teknik Sepeda Motor,Teknik Pemesinan,Teknik Instalasi Listrik,Teknik Pembangkit Listrik,Teknik Mekatronika,Teknik Audio Video,Teknik Komputer & Jaringan,Teknik Konstruksi & Perumahan,Desain Permodelan & Informasi Bangunan,Desain Komunikasi Visual',
             'isi_materi' => 'nullable|string',
             'upload_file' => 'required|mimes:pdf,pptx,ppt,doc,docx|max:25600',
         ], [
-            'nip.required' => 'Guru pengampu wajib dipilih.',
-            'nip.exists' => 'Guru yang dipilih tidak valid.',
+            'guru_id.required' => 'Guru pengampu wajib dipilih.',
+            'guru_id.exists' => 'Guru yang dipilih tidak valid.',
             'kelas.required' => 'Kelas wajib dipilih.',
             'jurusan.required' => 'Jurusan wajib dipilih.',
             'upload_file.required' => 'File modul materi wajib diupload.',
@@ -78,11 +78,11 @@ class MateriManajemenController extends Controller
             $filePath = $request->file('upload_file')->store('materi', 'public');
         }
 
-        $guru = Guru::where('nip', $request->input('nip'))->first();
+        $guru = Guru::find($request->input('guru_id'));
 
         Materi::create([
             'judul_materi' => $request->judul_materi,
-            'nip' => $request->input('nip'),
+            'nip' => $guru?->nip,
             'guru_id' => $guru?->id,
             'nip_superadmin' => Auth::guard('superadmin')->id(),
             'id_kelas' => $kelasModel?->id_kelas,
@@ -122,15 +122,15 @@ class MateriManajemenController extends Controller
     public function update(Request $request, Materi $materi): RedirectResponse
     {
         $request->validate([
-            'nip' => 'required|exists:guru,nip',
+            'guru_id' => 'required|exists:guru,id',
             'kelas' => 'required|in:X-1,X-2,X 1,X 2,10 1,10 2,10-1,10-2',
             'tahun' => 'required|digits:4|integer|min:2020|max:2099',
             'jurusan' => 'required|in:Teknik Alat Berat,Teknik Kendaraan Ringan,Teknik Sepeda Motor,Teknik Pemesinan,Teknik Instalasi Listrik,Teknik Pembangkit Listrik,Teknik Mekatronika,Teknik Audio Video,Teknik Komputer & Jaringan,Teknik Konstruksi & Perumahan,Desain Permodelan & Informasi Bangunan,Desain Komunikasi Visual',
             'isi_materi' => 'nullable|string',
             'upload_file' => 'nullable|mimes:pdf,pptx,ppt,doc,docx|max:25600',
         ], [
-            'nip.required' => 'Guru pengampu wajib dipilih.',
-            'nip.exists' => 'Guru yang dipilih tidak valid.',
+            'guru_id.required' => 'Guru pengampu wajib dipilih.',
+            'guru_id.exists' => 'Guru yang dipilih tidak valid.',
             'kelas.required' => 'Kelas wajib dipilih.',
             'jurusan.required' => 'Jurusan wajib dipilih.',
             'tahun.required' => 'Tahun wajib diisi.',
@@ -161,11 +161,11 @@ class MateriManajemenController extends Controller
             'judul_materi.unique' => 'Judul materi sudah ada untuk kelas dan jurusan yang sama.',
         ]);
 
-        $guru = Guru::where('nip', $request->input('nip'))->first();
+        $guru = Guru::find($request->input('guru_id'));
 
         $data = [
             'judul_materi' => $request->judul_materi,
-            'nip' => $request->input('nip'),
+            'nip' => $guru?->nip,
             'guru_id' => $guru?->id,
             'nip_superadmin' => Auth::guard('superadmin')->id() ?? $materi->nip_superadmin,
             'id_kelas' => $kelasModel?->id_kelas,

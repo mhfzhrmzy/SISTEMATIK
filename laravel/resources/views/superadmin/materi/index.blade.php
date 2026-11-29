@@ -33,15 +33,15 @@
                         @csrf
                         <div>
                             <label class="block text-slate-700 text-xs font-bold mb-1.5">Pilih Guru Pengampu <span class="text-red-500">*</span></label>
-                            <select name="nip" id="nip" class="w-full border rounded-xl px-3 py-2 text-sm text-slate-700 bg-white {{ $errors->has('nip') ? 'border-red-400 bg-red-50' : 'border-slate-300' }}" required>
+                            <select name="guru_id" id="guru_id" class="w-full border rounded-xl px-3 py-2 text-sm text-slate-700 bg-white {{ $errors->has('guru_id') ? 'border-red-400 bg-red-50' : 'border-slate-300' }}" required>
                                 <option value="">-- Pilih Guru Pengampu --</option>
                                 @foreach($admins as $admin)
-                                    <option value="{{ $admin->nip }}" {{ old('nip') == $admin->nip ? 'selected' : '' }}>
-                                        {{ $admin->nama_lengkap }} ({{ $admin->nip }})
+                                    <option value="{{ $admin->id }}" {{ old('guru_id') == $admin->id ? 'selected' : '' }}>
+                                        {{ $admin->nama_lengkap }} ({{ $admin->nip ? 'NIP: ' . $admin->nip : 'NIK: ' . $admin->nik }})
                                     </option>
                                 @endforeach
                             </select>
-                            @error('nip')
+                            @error('guru_id')
                                 <p class="text-red-600 text-xs mt-1 font-medium">{{ $message }}</p>
                             @enderror
                         </div>

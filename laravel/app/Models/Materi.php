@@ -14,11 +14,7 @@ class Materi extends Model
 
     public function guru()
     {
-        // Support both old (nip) and new (guru_id) relations
-        if ($this->guru_id) {
-            return $this->belongsTo(Guru::class, 'guru_id', 'id');
-        }
-        return $this->belongsTo(Guru::class, 'nip', 'nip');
+        return $this->belongsTo(Guru::class, 'guru_id', 'id');
     }
 
     public function superAdmin()
