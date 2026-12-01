@@ -12,27 +12,41 @@ class GuruSeeder extends Seeder
     {
         $gurus = [
             [
-                'nip' => '198501012010011001',
-                'nik' => '3509010185010001',
-                'nama_lengkap' => 'Budi Santoso, S.Pd',
+                'nip' => '199001012020011001',
+                'nama_lengkap' => 'DEWI SYAROH HIDAYATI, S.Pd',
                 'password' => Hash::make('password123'),
             ],
             [
-                'nip' => '198803152012022002',
-                'nik' => '3509031588030002',
-                'nama_lengkap' => 'Siti Rahmawati, M.Kom',
+                'nip' => '199202022020012002',
+                'nama_lengkap' => 'Dewi aisyah, S.pd',
                 'password' => Hash::make('password123'),
             ],
             [
-                'nip' => '199005202015031003',
-                'nik' => '3509052099050003',
-                'nama_lengkap' => 'Ahmad Fauzi, S.T',
+                'nip' => '198803032015033003',
+                'nama_lengkap' => 'zainal abidin,S.Kom,MM',
+                'password' => Hash::make('password123'),
+            ],
+            [
+                'nip' => '199504042022212004',
+                'nama_lengkap' => 'jefri nur ardiansyah, S.Pd',
+                'password' => Hash::make('password123'),
+            ],
+            [
+                'nip' => '197211022022212006',
+                'nama_lengkap' => 'TRIYANI, ST',
+                'password' => Hash::make('password123'),
+            ],
+            [
+                'nik' => '3509010190010005',
+                'nama_lengkap' => 'Rina Marlina, S.Pd',
                 'password' => Hash::make('password123'),
             ],
         ];
 
         foreach ($gurus as $guru) {
-            Guru::firstOrCreate(['nip' => $guru['nip']], $guru);
+            $key = $guru['nip'] ?? $guru['nik'];
+            $keyField = isset($guru['nip']) ? 'nip' : 'nik';
+            Guru::firstOrCreate([$keyField => $key], $guru);
         }
     }
 }

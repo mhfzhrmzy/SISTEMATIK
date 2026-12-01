@@ -8,9 +8,6 @@
             @endif
             <input type="text" name="search" id="superadmin-search-input" value="{{ request('search') }}" placeholder="Cari NIP, NISN, Guru, Siswa, atau Kelas..."
                    class="w-72 lg:w-96 px-5 py-2.5 text-sm rounded-xl bg-indigo-50/40 border border-indigo-100/80 text-black placeholder-black focus:outline-none focus:ring-2 focus:ring-[#4a101d]/20 focus:bg-white transition">
-            @if(request('search'))
-                <a href="{{ route('superadmin.index', ['menu' => request('menu', 'dashboard')]) }}" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 text-base font-bold" title="Hapus Filter">&times;</a>
-            @endif
         </form>
     </div>
 

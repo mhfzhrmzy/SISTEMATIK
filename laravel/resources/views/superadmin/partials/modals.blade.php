@@ -231,16 +231,5 @@
         document.getElementById('edit-siswa-modal').classList.add('hidden');
     }
 
-    document.getElementById('superadmin-search-input')?.addEventListener('input', function(e) {
-        const query = e.target.value.toLowerCase().trim();
-        const rows = document.querySelectorAll('tbody tr');
-        rows.forEach(row => {
-            const text = row.innerText.toLowerCase();
-            if (query === '' || text.includes(query)) {
-                row.style.display = '';
-            } else {
-                row.style.display = 'none';
-            }
-        });
-    });
+    // Pencarian ditangani sepenuhnya oleh backend database melalui form GET.
 </script>

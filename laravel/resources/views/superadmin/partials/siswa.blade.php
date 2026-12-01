@@ -165,5 +165,33 @@
                 </tbody>
             </table>
         </div>
+
+        @if ($siswas instanceof \Illuminate\Contracts\Pagination\LengthAwarePaginator && $siswas->hasPages())
+            @php
+                $curr = $siswas->currentPage();
+                $last = $siswas->lastPage();
+                $pages = collect([1, $last])->merge(range(max(1, $curr - 1), min($last, $curr + 2)))->unique()->sort()->values();
+            @endphp
+
+            <div class="mt-6 flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-slate-100 pt-4 text-xs text-slate-600">
+                <p>Menampilkan <b>{{ $siswas->firstItem() }}–{{ $siswas->lastItem() }}</b> dari <b>{{ $siswas->total() }}</b> siswa · Halaman <b>{{ $curr }}</b> dari <b>{{ $last }}</b></p>
+
+                <nav class="flex items-center gap-1 select-none">
+                    <a href="{{ $siswas->appends(request()->query())->previousPageUrl() }}" class="w-8 h-8 flex items-center justify-center rounded-full {{ $siswas->onFirstPage() ? 'text-slate-300 pointer-events-none' : 'text-slate-500 hover:bg-slate-100' }}">‹</a>
+
+                    @foreach ($pages as $i => $page)
+                        @if ($i > 0 && $page - $pages[$i - 1] > 1)
+                            <span class="w-8 h-8 flex items-center justify-center text-slate-400">...</span>
+                        @endif
+
+                        <a href="{{ $siswas->appends(request()->query())->url($page) }}" class="w-8 h-8 flex items-center justify-center rounded-full transition {{ $page == $curr ? 'bg-indigo-600 text-white font-bold ring-4 ring-indigo-600/20 pointer-events-none' : 'text-slate-600 hover:bg-slate-100 font-medium' }}">
+                            {{ $page }}
+                        </a>
+                    @endforeach
+
+                    <a href="{{ $siswas->appends(request()->query())->nextPageUrl() }}" class="w-8 h-8 flex items-center justify-center rounded-full {{ !$siswas->hasMorePages() ? 'text-slate-300 pointer-events-none' : 'text-slate-500 hover:bg-slate-100' }}">›</a>
+                </nav>
+            </div>
+        @endif
     </div>
 </div>

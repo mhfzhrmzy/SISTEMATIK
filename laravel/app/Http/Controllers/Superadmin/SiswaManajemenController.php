@@ -187,6 +187,7 @@ class SiswaManajemenController extends Controller
         $firstLine = fgets($handle);
         if ($firstLine === false) {
             fclose($handle);
+
             return back()->with('error', 'File CSV kosong.');
         }
 
@@ -222,7 +223,7 @@ class SiswaManajemenController extends Controller
                 continue;
             }
 
-            // Format: no, nisn, nama_lengkap, kelas, tahun, jurusan, password
+            // Format: no, nisn, nama_lengkap, kelas, tahun, jurusan
             $nisnRaw = trim($row[1] ?? '');
             $digitsOnly = preg_replace('/[^0-9]/', '', $nisnRaw);
             $nisn = str_pad($digitsOnly, 10, '0', STR_PAD_LEFT);
@@ -230,12 +231,12 @@ class SiswaManajemenController extends Controller
             $kelas = trim($row[3] ?? '');
             $tahun = trim($row[4] ?? '');
             $jurusan = trim($row[5] ?? '');
-            $passwordRaw = trim($row[6] ?? '');
 
             // Cek duplikat NISN di dalam file
             if (strlen($nisn) === 10 && isset($seenNisns[$nisn])) {
                 $duplicateInFileNisns[] = $nisn;
                 $skippedCount++;
+
                 continue;
             }
 
@@ -244,6 +245,7 @@ class SiswaManajemenController extends Controller
                 if (! in_array($kelas, self::DAFTAR_KELAS, true)) {
                     $skippedNisns[] = $nisn;
                     $skippedCount++;
+
                     continue;
                 }
 
@@ -251,6 +253,7 @@ class SiswaManajemenController extends Controller
                 if (! preg_match('/^\d{4}$/', $tahun)) {
                     $skippedNisns[] = $nisn;
                     $skippedCount++;
+
                     continue;
                 }
 
@@ -258,11 +261,13 @@ class SiswaManajemenController extends Controller
                 if (! in_array($jurusan, self::DAFTAR_JURUSAN, true)) {
                     $skippedNisns[] = $nisn;
                     $skippedCount++;
+
                     continue;
                 }
 
                 $existing = PenggunaSiswa::where('nisn', $nisn)->first();
-                if ($existing) {
+                $isOverwrite = (bool) $existing;
+                if ($isOverwrite) {
                     $overwriteCount++;
                 }
 
@@ -272,16 +277,21 @@ class SiswaManajemenController extends Controller
 
                 $kelasModel = Kelas::findOrCreateByNama($jurusan, $tingkat, $rombel, $tahun);
 
-                $password = $passwordRaw !== '' ? Hash::make($passwordRaw) : Hash::make('password123');
+                $updateData = [
+                    'nama_lengkap' => $namaLengkap,
+                    'id_kelas' => $kelasModel->id_kelas,
+                    'dibuat_oleh' => Auth::guard('superadmin')->id(),
+                ];
+
+                // Password awal selalu NISN, kecuali siswa sudah punya password custom
+                // (mis. siswa sudah mengganti sendiri atau superadmin pernah reset).
+                if (! $isOverwrite || ! $existing->password) {
+                    $updateData['password'] = Hash::make($nisn);
+                }
 
                 PenggunaSiswa::updateOrCreate(
                     ['nisn' => $nisn],
-                    [
-                        'nama_lengkap' => $namaLengkap,
-                        'id_kelas' => $kelasModel->id_kelas,
-                        'password' => $password,
-                        'dibuat_oleh' => Auth::guard('superadmin')->id(),
-                    ]
+                    $updateData
                 );
 
                 $seenNisns[$nisn] = true;
@@ -299,17 +309,17 @@ class SiswaManajemenController extends Controller
 
         $message = "Import siswa: {$importedCount} berhasil";
         if (! empty($skippedNisns)) {
-            $message .= ', ' . count($skippedNisns) . ' dilewati (NISN: ' . implode(', ', $skippedNisns) . ')';
+            $message .= ', '.count($skippedNisns).' dilewati (NISN: '.implode(', ', $skippedNisns).')';
         }
         if (! empty($duplicateInFileNisns)) {
-            $message .= ' Peringatan: ' . count($duplicateInFileNisns) . ' terduplikat (' . implode(', ', $duplicateInFileNisns) . ')';
+            $message .= ' Peringatan: '.count($duplicateInFileNisns).' terduplikat ('.implode(', ', $duplicateInFileNisns).')';
             if ($overwriteCount > 0) {
-                $message .= ', ' . $overwriteCount . ' overwrite.';
+                $message .= ', '.$overwriteCount.' overwrite.';
             } else {
                 $message .= '.';
             }
         } elseif ($overwriteCount > 0) {
-            $message .= ' Peringatan: ' . $overwriteCount . ' overwrite.';
+            $message .= ' Peringatan: '.$overwriteCount.' overwrite.';
         }
 
         return redirect()->route($redirectRoute, $redirectParameters)->with('success', $message);
@@ -332,8 +342,8 @@ class SiswaManajemenController extends Controller
             fwrite($handle, "\xEF\xBB\xBF");
 
             // Gunakan titik koma (;) sebagai pemisah kolom
-            fputcsv($handle, ['no', 'nisn', 'nama_lengkap', 'kelas', 'tahun', 'jurusan', 'password'], ';');
-            fputcsv($handle, [1, '0051234567', 'Ahmad Subagyo', 'X-1', '2026', 'Teknik Komputer & Jaringan', 'password123'], ';');
+            fputcsv($handle, ['no', 'nisn', 'nama_lengkap', 'kelas', 'tahun', 'jurusan'], ';');
+            fputcsv($handle, [1, '0051234567', 'Ahmad Subagyo', 'X-1', '2026', 'Teknik Komputer & Jaringan'], ';');
 
             fclose($handle);
         }, 200, $headers);
