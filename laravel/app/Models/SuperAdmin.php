@@ -22,7 +22,7 @@ class SuperAdmin extends Authenticatable
         'nip', 'nama_lengkap', 'password',
     ];
 
-    protected $hidden = ['password', 'remember_token'];
+    protected $hidden = ['password'];
 
     protected function casts(): array
     {

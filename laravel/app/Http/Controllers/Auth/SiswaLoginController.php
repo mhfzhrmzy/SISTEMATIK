@@ -26,7 +26,7 @@ class SiswaLoginController extends Controller
             'password.required' => 'Password wajib diisi.',
         ]);
 
-        if (! Auth::guard('siswa')->attempt($credentials, $request->boolean('remember'))) {
+        if (! Auth::guard('siswa')->attempt($credentials, false)) {
             return back()->withInput($request->only('nisn'))->withErrors(['nisn' => 'NISN atau password salah.']);
         }
 
