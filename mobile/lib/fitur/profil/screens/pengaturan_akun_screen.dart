@@ -465,8 +465,8 @@ class _HeaderPengaturanAkun extends StatelessWidget {
       shadowColor: WarnaAplikasi.bayanganLembut,
       color: WarnaAplikasi.utama,
       borderRadius: const BorderRadius.only(
-        bottomLeft: Radius.circular(32),
-        bottomRight: Radius.circular(32),
+        bottomLeft: Radius.circular(24),
+        bottomRight: Radius.circular(24),
       ),
       child: Padding(
         padding: EdgeInsets.only(
@@ -643,7 +643,7 @@ class _KolomInput extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const borderStyle = OutlineInputBorder(
-      borderRadius: BorderRadius.all(Radius.circular(20)),
+      borderRadius: BorderRadius.all(Radius.circular(12)),
       borderSide: BorderSide(
         color: Color(0xFFC795A4),
         width: 1.3,
@@ -687,7 +687,7 @@ class _KolomInput extends StatelessWidget {
                 fontWeight: FontWeight.normal,
               ),
               contentPadding: const EdgeInsets.symmetric(
-                horizontal: 16,
+                horizontal: 14,
                 vertical: 9,
               ),
               enabledBorder: borderStyle,

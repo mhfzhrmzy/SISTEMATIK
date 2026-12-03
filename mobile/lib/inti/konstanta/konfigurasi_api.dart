@@ -8,9 +8,8 @@ class KonfigurasiApi {
       String.fromEnvironment('API_BASE_URL');
 
   // Default saat Ngrok aktif. Ganti URL ini saat Ngrok-nya restart
-  // (Ngrok free biasanya dapat domain acak baru setiap kali dijalankan).
   static const String _alamatNgrokDefault =
-      'https://proton-gracious-uselessly.ngrok-free.dev/api';
+      'https://magnetism-hungrily-ricotta.ngrok-free.dev/api';
 
   /// Alamat dasar API yang dipakai seluruh layanan.
   ///
@@ -18,14 +17,6 @@ class KonfigurasiApi {
   /// 1. `--dart-define=API_BASE_URL=...` (jika diberikan saat `flutter run`)
   /// 2. Web / desktop -> `127.0.0.1`
   /// 3. Android (emulator & HP fisik) -> Ngrok
-  ///
-  /// Catatan:
-  /// - Emulator Android sebenarnya bisa langsung ke localhost laptop via
-  ///   `10.0.2.2`, tapi di sini default-nya Ngrok agar HP fisik dan
-  ///   emulator sama-sama bisa langsung `flutter run` tanpa flag.
-  /// - Saat Ngrok tidak aktif, ganti default ke `10.0.2.2` (emulator)
-  ///   atau beri `--dart-define=API_BASE_URL=http://192.168.x.x:8000/api`
-  ///   (HP fisik).
   static String get alamatDasar {
     final alamat =
         _alamatDariDefine.isNotEmpty ? _alamatDariDefine : _alamatDefault;
