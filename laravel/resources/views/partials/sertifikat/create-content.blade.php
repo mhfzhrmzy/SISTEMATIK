@@ -38,6 +38,7 @@
             @csrf
 
             {{-- Daftar Siswa Penerima Terpilih --}}
+            <div id="hidden-inputs-container-sync"></div>
             <div>
                 <div class="flex items-center justify-between mb-2">
                     <label class="block text-xs font-bold text-slate-700">
@@ -49,7 +50,7 @@
                 </div>
 
                 <div class="rounded-xl border border-slate-200 bg-white overflow-hidden max-h-48 overflow-y-auto divide-y divide-slate-100 shadow-2xs">
-                    @foreach ($siswaTerpilih as $s)
+                    @forelse ($siswaTerpilih as $s)
                         @php
                             $posttestMap = $s->leaderboard
                                 ->filter(fn ($lb) => $lb->quiz && $lb->quiz->id_materi)
@@ -75,7 +76,9 @@
                                 </button>
                             </div>
                         </div>
-                    @endforeach
+                    @empty
+                        <div class="px-4 py-6 text-center text-xs text-slate-400">Tidak ada siswa penerima.</div>
+                    @endforelse
                 </div>
 
                 <div class="pt-1.5">
@@ -241,6 +244,18 @@ document.addEventListener('DOMContentLoaded', function () {
         return rowsContainer.querySelectorAll('.siswa-target-row:not(.hidden)');
     }
 
+    function syncHiddenInputs() {
+        const container = document.getElementById('hidden-inputs-container-sync');
+        if (container) container.innerHTML = '';
+        getActiveRows().forEach(function(row) {
+            var input = document.createElement('input');
+            input.type = 'hidden';
+            input.name = 'student_ids[]';
+            input.value = row.dataset.nisn;
+            if (container) container.appendChild(input);
+        });
+    }
+
     function updateCountBadge() {
         const activeCount = getActiveRows().length;
         if (countBadge) {
@@ -264,6 +279,7 @@ document.addEventListener('DOMContentLoaded', function () {
             const textNode = document.createTextNode(' Terbitkan ke ' + activeCount + ' Siswa');
             submitBtn.appendChild(textNode);
         }
+        syncHiddenInputs();
     }
 
     function refreshPosttestBadges() {
@@ -321,6 +337,14 @@ document.addEventListener('DOMContentLoaded', function () {
                 window.location.href = document.querySelector('a[href*="index"]')?.href || '#';
             }
         }, 150);
+    });
+
+    // Guard: prevent submit if no active rows
+    document.querySelector('form').addEventListener('submit', function(e) {
+        if (getActiveRows().length === 0) {
+            e.preventDefault();
+            alert('Tidak ada siswa penerima. Silakan kembali dan pilih siswa.');
+        }
     });
 
     selectMateri.addEventListener('change', refreshPosttestBadges);

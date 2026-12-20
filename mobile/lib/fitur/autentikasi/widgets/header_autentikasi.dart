@@ -13,8 +13,8 @@ class HeaderAutentikasi extends StatelessWidget {
       decoration: const BoxDecoration(
         color: WarnaAplikasi.utama,
         borderRadius: BorderRadius.only(
-          bottomLeft: Radius.circular(40),
-          bottomRight: Radius.circular(40),
+          bottomLeft: Radius.circular(24),
+          bottomRight: Radius.circular(24),
         ),
       ),
       child: Center(

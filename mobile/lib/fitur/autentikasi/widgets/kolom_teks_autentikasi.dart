@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:pretest_posttest_app/inti/konstanta/warna_aplikasi.dart';
 
-/// TextField bulat dengan label, digunakan di halaman Login.
+/// TextField dengan label, digunakan di halaman Login.
 ///
 /// Warna border lembut saat normal, menjadi maroon saat fokus.
 /// Jika [rahasia] = true, tampilkan ikon mata untuk toggle show/hide password.
@@ -60,13 +60,13 @@ class _KolomTeksAutentikasiState extends State<KolomTeksAutentikasi> {
             hintText: widget.petunjuk,
             hintStyle: TextStyle(color: Colors.grey.shade400, fontSize: 13),
             contentPadding:
-                const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(30),
+              borderRadius: BorderRadius.circular(12),
               borderSide: BorderSide(color: _warnaKartuBorder),
             ),
             focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(30),
+              borderRadius: BorderRadius.circular(12),
               borderSide: const BorderSide(
                 color: WarnaAplikasi.utama,
                 width: 1.5,
